@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiago 2026 - Assistente Pessoal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --accent-gold: #d4a853;
+            --accent-gold-dim: #a37f3a;
+            --accent-blue: #4a9eff;
+            --accent-green: #4ade80;
+            --accent-purple: #a855f7;
+            --accent-red: #f87171;
+            --accent-orange: #fb923c;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2a2a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.2), rgba(212, 168, 83, 0.05));
+            color: var(--accent-gold);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Section: Dashboard */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .stat-card.gold::before { background: var(--accent-gold); }
+        .stat-card.blue::before { background: var(--accent-blue); }
+        .stat-card.green::before { background: var(--accent-green); }
+        .stat-card.purple::before { background: var(--accent-purple); }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .stat-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Budget Section */
+        .budget-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .budget-overview {
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.1), rgba(212, 168, 83, 0.02));
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .budget-amount {
+            font-size: 42px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+        }
+
+        .budget-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .expense-form {
+            margin-bottom: 24px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-gold-dim);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--accent-red);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .expense-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .expense-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .expense-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .expense-value {
+            font-family: 'Space Mono', monospace;
+            font-weight: 600;
+            color: var(--accent-red);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--accent-red);
+        }
+
+        /* Concursos Section */
+        .current-meta {
+            background: linear-gradient(135deg, rgba(74, 158, 255, 0.15), rgba(168, 85, 247, 0.1));
+            border: 1px solid rgba(74, 158, 255, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .current-meta::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(74, 158, 255, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .meta-badge {
+            display: inline-block;
+            background: var(--accent-blue);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .meta-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .meta-subject {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .meta-progress {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .cycle-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .cycle-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .cycle-header {
+            background: rgba(255,255,255,0.03);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .cycle-header:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .cycle-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .cycle-progress-mini {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .cycle-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .cycle-content.open {
+            padding: 20px;
+            max-height: 1000px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .meta-item.completed {
+            opacity: 0.6;
+        }
+
+        .meta-item.current {
+            background: rgba(74, 158, 255, 0.1);
+            border: 1px solid rgba(74, 158, 255, 0.3);
+        }
+
+        .meta-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .meta-item.completed .meta-checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .meta-item.current .meta-checkbox {
+            border-color: var(--accent-blue);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(74, 158, 255, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(74, 158, 255, 0); }
+        }
+
+        .meta-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            width: 60px;
+        }
+
+        .meta-text {
+            flex: 1;
+        }
+
+        .meta-text h4 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .meta-text span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Espiritual Section */
+        .bible-reading {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .today-reading {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.05));
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .reading-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .reading-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .reading-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .reading-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reading-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .reading-item.checked {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .reading-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .reading-item.checked .reading-checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .prayer-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .prayer-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .bible-progress-card {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 8px;
+        }
+
+        .bible-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .bible-stat {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .bible-stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-purple);
+        }
+
+        .bible-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* Trabalho Section */
+        .trabalho-redirect {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.15), rgba(251, 146, 60, 0.05));
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+        }
+
+        .redirect-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(251, 146, 60, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 36px;
+        }
+
+        .redirect-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .redirect-desc {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 16px;
+        }
+
+        /* IA Section */
+        .ia-tracker {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .ia-today {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(74, 222, 128, 0.05));
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .timer-display {
+            font-family: 'Space Mono', monospace;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin: 24px 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .ia-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .log-item h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .log-item span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Rotina Section */
+        .routine-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .routine-form {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .routine-list {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .routine-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .routine-item.done {
+            opacity: 0.6;
+        }
+
+        .routine-item.done .routine-text {
+            text-decoration: line-through;
+        }
+
+        .routine-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .routine-item.done .routine-checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .routine-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .routine-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .routine-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .month-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .month-tab {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .month-tab:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .month-tab.active {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            border-color: var(--accent-gold);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+            }
+            .budget-grid, .bible-reading, .ia-tracker, .routine-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .bible-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent-blue);
+            border-radius: 12px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">THIAGO 2026</div>
+            <div class="logo-subtitle">Assistente Pessoal</div>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Principal</div>
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </div>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Áreas</div>
+                <div class="nav-item" onclick="showSection('orcamento')">
+                    <span class="nav-icon">💰</span>
+                    Orçamento
+                </div>
+                <div class="nav-item" onclick="showSection('concursos')">
+                    <span class="nav-icon">📚</span>
+                    Concursos AGU
+                    <span class="nav-badge" id="currentMetaBadge">C1M1</span>
+                </div>
+                <div class="nav-item" onclick="showSection('espiritual')">
+                    <span class="nav-icon">✝️</span>
+                    Espiritual
+                </div>
+                <div class="nav-item" onclick="showSection('trabalho')">
+                    <span class="nav-icon">💼</span>
+                    Trabalho
+                </div>
+                <div class="nav-item" onclick="showSection('ia')">
+                    <span class="nav-icon">🤖</span>
+                    Inteligência Artificial
+                </div>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Organização</div>
+                <div class="nav-item" onclick="showSection('rotina')">
+                    <span class="nav-icon">✅</span>
+                    Rotina Diária
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="page-header">
+                    <h1 class="page-title">Bem-vindo, Thiago!</h1>
+                    <p class="page-subtitle" id="dashboardDate"></p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card gold">
+                        <div class="stat-label">Orçamento Disponível</div>
+                        <div class="stat-value" id="dashBudget">R$ 0,00</div>
+                        <div class="stat-subtitle" id="dashBudgetPercent">0% utilizado</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Meta Atual AGU</div>
+                        <div class="stat-value" id="dashMeta">C1 M1</div>
+                        <div class="stat-subtitle" id="dashMetaDesc">Carregando...</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-label">Leitura Bíblica</div>
+                        <div class="stat-value" id="dashBible">0%</div>
+                        <div class="stat-subtitle" id="dashBibleChapters">0/1189 capítulos</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-label">Tempo IA Hoje</div>
+                        <div class="stat-value" id="dashIA">00:00</div>
+                        <div class="stat-subtitle">Meta: 30 min/dia</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📌 Próximas Tarefas</h3>
+                    </div>
+                    <div id="dashTasks">
+                        <p style="color: var(--text-muted);">Suas tarefas de rotina aparecerão aqui.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orçamento Section -->
+            <section id="orcamento" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Orçamento</h1>
+                    <p class="page-subtitle">Controle seus gastos mensais</p>
+                </div>
+
+                <div class="month-tabs" id="monthTabs"></div>
+
+                <div class="budget-grid">
+                    <div class="budget-overview">
+                        <div class="budget-amount" id="availableBudget">R$ 0,00</div>
+                        <div class="budget-label">Disponível para gastar</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="budgetProgress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-labels">
+                            <span id="spentLabel">R$ 0,00 gastos</span>
+                            <span id="percentLabel">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 0;">
+                        <div class="card-header">
+                            <h3 class="card-title">⚙️ Configuração do Orçamento</h3>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="form-label">Orçamento Mensal</label>
+                            <input type="number" id="monthlyBudget" placeholder="Digite o orçamento" onchange="updateBudgetConfig()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">➕ Adicionar Despesa</h3>
+                    </div>
+                    <div class="expense-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Descrição</label>
+                                <input type="text" id="expenseDesc" placeholder="Ex: Conta de luz">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Valor</label>
+                                <input type="number" id="expenseValue" placeholder="0,00" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Categoria</label>
+                                <select id="expenseCategory">
+                                    <option value="Moradia">Moradia</option>
+                                    <option value="Alimentação">Alimentação</option>
+                                    <option value="Transporte">Transporte</option>
+                                    <option value="Saúde">Saúde</option>
+                                    <option value="Educação">Educação</option>
+                                    <option value="Lazer">Lazer</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="addExpense()" style="align-self: flex-end;">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Despesas do Mês</h3>
+                    </div>
+                    <div class="expense-list" id="expenseList"></div>
+                </div>
+            </section>
+
+            <!-- Concursos Section -->
+            <section id="concursos" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Concurso AGU 2026</h1>
+                    <p class="page-subtitle">Acompanhe seu planejamento de estudos</p>
+                </div>
+
+                <div class="current-meta" id="currentMetaDisplay">
+                    <span class="meta-badge" id="currentCycleBadge">CICLO 01</span>
+                    <h2 class="meta-title" id="currentMetaTitle">Carregando...</h2>
+                    <p class="meta-subject" id="currentMetaSubject"></p>
+                    <div class="meta-progress">
+                        <button class="btn btn-primary" onclick="completeCurrentMeta()">
+                            ✓ Concluir Meta Atual
+                        </button>
+                        <span style="color: var(--text-muted); font-size: 14px;" id="progressText">
+                            Progresso: 0/50 metas
+                        </span>
+                    </div>
+                </div>
+
+                <div class="cycle-list" id="cycleList"></div>
+            </section>
+
+            <!-- Espiritual Section -->
+            <section id="espiritual" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Vida Espiritual</h1>
+                    <p class="page-subtitle">Leitura bíblica e oração diária</p>
+                </div>
+
+                <div class="bible-reading">
+                    <div class="today-reading">
+                        <div class="reading-date" id="todayReadingDate"></div>
+                        <h2 class="reading-title">📖 Leitura de Hoje</h2>
+                        <div class="reading-list" id="todayReadingList"></div>
+                    </div>
+
+                    <div class="prayer-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🙏 Oração Diária</h3>
+                        </div>
+                        <div class="prayer-item" id="prayerItem" onclick="togglePrayer()">
+                            <div class="reading-checkbox" id="prayerCheckbox"></div>
+                            <span>Momento de oração realizado</span>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-top: 16px;">
+                            Reserve um momento do seu dia para conversar com Deus.
+                        </p>
+                    </div>
+
+                    <div class="bible-progress-card">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 Progresso Anual</h3>
+                        </div>
+                        <div class="progress-bar" style="height: 12px;">
+                            <div class="progress-fill" id="bibleProgress" style="width: 0%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue));"></div>
+                        </div>
+                        <div class="bible-stats">
+                            <div class="bible-stat">
+                                <div class="bible-stat-value" id="chaptersRead">0</div>
+                                <div class="bible-stat-label">Capítulos Lidos</div>
+                            </div>
+                            <div class="bible-stat">
+                                <div class="bible-stat-value" id="chaptersRemaining">1189</div>
+                                <div class="bible-stat-label">Restantes</div>
+                            </div>
+                            <div class="bible-stat">
+                                <div class="bible-stat-value" id="daysStreak">0</div>
+                                <div class="bible-stat-label">Dias Seguidos</div>
+                            </div>
+                            <div class="bible-stat">
+                                <div class="bible-stat-value" id="biblePercent">0%</div>
+                                <div class="bible-stat-label">Concluído</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trabalho Section -->
+            <section id="trabalho" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Trabalho</h1>
+                    <p class="page-subtitle">Gestão profissional TRF1</p>
+                </div>
+
+                <div class="trabalho-redirect">
+                    <div class="redirect-icon">💼</div>
+                    <h2 class="redirect-title">Meta Zero JF</h2>
+                    <p class="redirect-desc">Acesse o aplicativo dedicado para gestão do seu trabalho no TRF1.</p>
+                    <button class="btn btn-primary btn-large" onclick="alert('O aplicativo Meta Zero JF será desenvolvido em breve!')">
+                        Acessar Meta Zero JF →
+                    </button>
+                </div>
+            </section>
+
+            <!-- IA Section -->
+            <section id="ia" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Inteligência Artificial</h1>
+                    <p class="page-subtitle">Dedique 30 minutos diários ao estudo de IA</p>
+                </div>
+
+                <div class="ia-tracker">
+                    <div class="ia-today">
+                        <h3 style="margin-bottom: 8px;">⏱️ Tempo de Estudo Hoje</h3>
+                        <p style="color: var(--text-muted); font-size: 14px;">Meta: 30 minutos</p>
+                        <div class="timer-display" id="iaTimer">00:00:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-primary" id="timerBtn" onclick="toggleTimer()">
+                                ▶ Iniciar
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetTimer()">
+                                ↺ Resetar
+                            </button>
+                            <button class="btn btn-secondary" onclick="logStudy()">
+                                📝 Registrar Sessão
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 0;">
+                        <div class="card-header">
+                            <h3 class="card-title">📝 Registrar Estudo Manual</h3>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="form-label">O que estudou/desenvolveu?</label>
+                            <input type="text" id="iaStudyDesc" placeholder="Ex: Curso de Machine Learning">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="form-label">Duração (minutos)</label>
+                            <input type="number" id="iaStudyDuration" placeholder="30">
+                        </div>
+                        <button class="btn btn-primary" onclick="addManualStudy()">Registrar</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Histórico de Estudos</h3>
+                    </div>
+                    <div class="ia-log" id="iaLog"></div>
+                </div>
+            </section>
+
+            <!-- Rotina Section -->
+            <section id="rotina" class="section">
+                <div class="page-header">
+                    <h1 class="page-title">Rotina Diária</h1>
+                    <p class="page-subtitle">Organize suas tarefas do dia</p>
+                </div>
+
+                <div class="routine-container">
+                    <div class="routine-form">
+                        <div class="card-header">
+                            <h3 class="card-title">➕ Nova Tarefa</h3>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="form-label">Descrição</label>
+                            <input type="text" id="taskDesc" placeholder="Ex: Acordar às 6h">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="form-label">Horário (opcional)</label>
+                            <input type="time" id="taskTime">
+                        </div>
+                        <button class="btn btn-primary" onclick="addTask()">Adicionar Tarefa</button>
+                    </div>
+
+                    <div class="routine-list">
+                        <div class="card-header">
+                            <h3 class="card-title">📋 Tarefas de Hoje</h3>
+                            <button class="btn btn-secondary" onclick="resetDailyTasks()">Resetar Dia</button>
+                        </div>
+                        <div id="taskList"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification hidden" id="notification">
+        <span>🔔</span>
+        <div>
+            <strong id="notifTitle">Notificação</strong>
+            <p id="notifMessage" style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;"></p>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <h3 class="modal-title">Editar Tarefa</h3>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Descrição</label>
+                <input type="text" id="editTaskDesc">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Horário</label>
+                <input type="time" id="editTaskTime">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeEditModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveTaskEdit()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA STORAGE ====================
+        const STORAGE_KEY = 'thiago2026_data';
+        
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return getDefaultData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function getDefaultData() {
+            return {
+                budget: {
+                    monthly: 5000,
+                    expenses: {}
+                },
+                concurso: {
+                    currentCycle: 1,
+                    currentMeta: 1,
+                    completed: []
+                },
+                bible: {
+                    startDate: '2025-01-07',
+                    readChapters: [],
+                    prayerDays: [],
+                    streak: 0
+                },
+                ia: {
+                    todayMinutes: 0,
+                    todayDate: new Date().toDateString(),
+                    log: []
+                },
+                routine: {
+                    tasks: [
+                        { id: 1, desc: 'Acordar e orar', time: '06:00', done: false },
+                        { id: 2, desc: 'Leitura bíblica', time: '06:30', done: false },
+                        { id: 3, desc: 'Estudo AGU', time: '07:00', done: false },
+                        { id: 4, desc: 'Estudo IA (30 min)', time: '12:00', done: false }
+                    ],
+                    lastReset: new Date().toDateString()
+                }
+            };
+        }
+
+        let appData = loadData();
+
+        // ==================== NAVIGATION ====================
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            // Refresh section data
+            if (sectionId === 'orcamento') renderBudget();
+            if (sectionId === 'concursos') renderConcursos();
+            if (sectionId === 'espiritual') renderEspiritual();
+            if (sectionId === 'ia') renderIA();
+            if (sectionId === 'rotina') renderRoutine();
+            if (sectionId === 'dashboard') renderDashboard();
+        }
+
+        // ==================== BUDGET ====================
+        const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        let currentMonth = new Date().getMonth();
+        let currentYear = 2026;
+
+        function renderMonthTabs() {
+            const container = document.getElementById('monthTabs');
+            container.innerHTML = months.map((m, i) => `
+                <div class="month-tab ${i === currentMonth ? 'active' : ''}" onclick="selectMonth(${i})">
+                    ${m.substring(0, 3)}
+                </div>
+            `).join('');
+        }
+
+        function selectMonth(month) {
+            currentMonth = month;
+            renderMonthTabs();
+            renderBudget();
+        }
+
+        function getMonthKey() {
+            return `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+        }
+
+        function updateBudgetConfig() {
+            const budget = parseFloat(document.getElementById('monthlyBudget').value) || 0;
+            appData.budget.monthly = budget;
+            saveData();
+            renderBudget();
+        }
+
+        function addExpense() {
+            const desc = document.getElementById('expenseDesc').value.trim();
+            const value = parseFloat(document.getElementById('expenseValue').value) || 0;
+            const category = document.getElementById('expenseCategory').value;
+            
+            if (!desc || value <= 0) {
+                showNotification('Erro', 'Preencha a descrição e o valor.');
+                return;
+            }
+
+            const monthKey = getMonthKey();
+            if (!appData.budget.expenses[monthKey]) {
+                appData.budget.expenses[monthKey] = [];
+            }
+
+            appData.budget.expenses[monthKey].push({
+                id: Date.now(),
+                desc,
+                value,
+                category,
+                date: new Date().toISOString()
+            });
+
+            saveData();
+            renderBudget();
+            
+            document.getElementById('expenseDesc').value = '';
+            document.getElementById('expenseValue').value = '';
+            
+            showNotification('Despesa Adicionada', `${desc}: R$ ${value.toFixed(2)}`);
+        }
+
+        function deleteExpense(id) {
+            const monthKey = getMonthKey();
+            appData.budget.expenses[monthKey] = appData.budget.expenses[monthKey].filter(e => e.id !== id);
+            saveData();
+            renderBudget();
+        }
+
+        function renderBudget() {
+            renderMonthTabs();
+            
+            const monthKey = getMonthKey();
+            const expenses = appData.budget.expenses[monthKey] || [];
+            const totalSpent = expenses.reduce((sum, e) => sum + e.value, 0);
+            const available = appData.budget.monthly - totalSpent;
+            const percent = appData.budget.monthly > 0 ? (totalSpent / appData.budget.monthly * 100) : 0;
+
+            document.getElementById('monthlyBudget').value = appData.budget.monthly;
+            document.getElementById('availableBudget').textContent = `R$ ${available.toFixed(2)}`;
+            document.getElementById('budgetProgress').style.width = `${Math.min(percent, 100)}%`;
+            document.getElementById('spentLabel').textContent = `R$ ${totalSpent.toFixed(2)} gastos`;
+            document.getElementById('percentLabel').textContent = `${percent.toFixed(1)}%`;
+
+            const listHtml = expenses.map(e => `
+                <div class="expense-item">
+                    <div class="expense-info">
+                        <h4>${e.desc}</h4>
+                        <span>${e.category} • ${new Date(e.date).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="expense-value">-R$ ${e.value.toFixed(2)}</span>
+                        <button class="delete-btn" onclick="deleteExpense(${e.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('expenseList').innerHTML = listHtml || '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Nenhuma despesa registrada neste mês.</p>';
+
+            // Update dashboard
+            document.getElementById('dashBudget').textContent = `R$ ${available.toFixed(2)}`;
+            document.getElementById('dashBudgetPercent').textContent = `${percent.toFixed(1)}% utilizado`;
+        }
+
+        // ==================== CONCURSOS ====================
+        const cycles = [
+            {
+                name: "CICLO 01",
+                metas: [
+                    { area: "Direito Constitucional", tema: "Constituição" },
+                    { area: "Direito Administrativo", tema: "Administração Pública" },
+                    { area: "Direito Processual Público", tema: "Fazenda Pública (Conceitos e Prazos)" },
+                    { area: "Direito Tributário", tema: "Notas Introdutórias ao Direito Tributário" },
+                    { area: "Direito Financeiro", tema: "Atividade Financeira do Estado" },
+                    { area: "Direito Processual Civil", tema: "Jurisdição" },
+                    { area: "Direito Administrativo", tema: "Terceiro Setor" },
+                    { area: "Direito Constitucional", tema: "Hermenêutica Constitucional" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 01 (Simulado e Desempenho)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 01 (Caderno de Erros)" }
+                ]
+            },
+            {
+                name: "CICLO 02",
+                metas: [
+                    { area: "Direito Constitucional", tema: "Neoconstitucionalismo" },
+                    { area: "Direito Administrativo", tema: "Princípios Fundamentais da Administração Pública" },
+                    { area: "Direito Processual Público", tema: "Prescrição e Decadência no Direito Processual Público" },
+                    { area: "Direito Tributário", tema: "Limitações Constitucionais ao Poder de Tributar (1/2)" },
+                    { area: "Direito Processual Civil", tema: "Ação" },
+                    { area: "Direito Tributário", tema: "Limitações Constitucionais ao Poder de Tributar (2/2)" },
+                    { area: "Direito Constitucional", tema: "Poder Constituinte" },
+                    { area: "Direito Administrativo", tema: "Órgãos e Agentes Públicos" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 02 (Simulado e Desempenho)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 02 (Caderno de Erros)" }
+                ]
+            },
+            {
+                name: "CICLO 03",
+                metas: [
+                    { area: "Direito Financeiro", tema: "Orçamento Público (1/2)" },
+                    { area: "Direito Constitucional", tema: "Eficácia e Aplicabilidade de Normas Constitucionais" },
+                    { area: "Direito Processual Civil", tema: "Processo" },
+                    { area: "Direito Financeiro", tema: "Orçamento Público (2/2)" },
+                    { area: "Direito Processual Civil", tema: "Competência" },
+                    { area: "Direito Tributário", tema: "Competência e Legislação Tributária" },
+                    { area: "Direito Processual Público", tema: "Valores Exigidos do Poder Público" },
+                    { area: "Direito Administrativo", tema: "Deveres e Poderes Administrativos" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 03 (Simulado e Desempenho)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 03 (Caderno de Erros)" }
+                ]
+            },
+            {
+                name: "CICLO 04",
+                metas: [
+                    { area: "Direito Administrativo", tema: "Licitações Públicas (1/3)" },
+                    { area: "Direito Constitucional", tema: "Princípios Fundamentais" },
+                    { area: "Direito Administrativo", tema: "Licitações Públicas (2/3)" },
+                    { area: "Direito Processual Civil", tema: "Atos Processuais (1/2)" },
+                    { area: "Direito Processual Público", tema: "Poder Público como Réu" },
+                    { area: "Direito Processual Civil", tema: "Atos Processuais (2/2)" },
+                    { area: "Direito Tributário", tema: "Responsabilidade Tributária" },
+                    { area: "Direito Administrativo", tema: "Licitações Públicas (3/3)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 04 (Simulado e Desempenho)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 04 (Caderno de Erros)" }
+                ]
+            },
+            {
+                name: "CICLO 05",
+                metas: [
+                    { area: "Direito Constitucional", tema: "Organização do Estado (1/3)" },
+                    { area: "Direito Processual Civil", tema: "Litisconsórcio" },
+                    { area: "Direito Constitucional", tema: "Organização do Estado (2/3)" },
+                    { area: "Direito Processual Público", tema: "Intervenção do Poder Público (Intervenção Anômala)" },
+                    { area: "Direito Tributário", tema: "Obrigação Tributária" },
+                    { area: "Direito Processual Civil", tema: "Intervenção de Terceiros (1/2)" },
+                    { area: "Direito Constitucional", tema: "Organização do Estado (3/3)" },
+                    { area: "Direito Processual Civil", tema: "Intervenção de Terceiros (2/2)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 05 (Simulado e Desempenho)" },
+                    { area: "Revisão", tema: "Revisão do Ciclo 05 (Caderno de Erros)" }
+                ]
+            }
+        ];
+
+        function getMetaKey(cycle, meta) {
+            return `C${cycle}M${meta}`;
+        }
+
+        function getCurrentMeta() {
+            return cycles[appData.concurso.currentCycle - 1]?.metas[appData.concurso.currentMeta - 1];
+        }
+
+        function completeCurrentMeta() {
+            const key = getMetaKey(appData.concurso.currentCycle, appData.concurso.currentMeta);
+            if (!appData.concurso.completed.includes(key)) {
+                appData.concurso.completed.push(key);
+            }
+
+            // Move to next meta
+            if (appData.concurso.currentMeta < 10) {
+                appData.concurso.currentMeta++;
+            } else if (appData.concurso.currentCycle < 5) {
+                appData.concurso.currentCycle++;
+                appData.concurso.currentMeta = 1;
+            } else {
+                showNotification('🎉 Parabéns!', 'Você completou todos os ciclos de estudo!');
+            }
+
+            saveData();
+            renderConcursos();
+            renderDashboard();
+            
+            const newMeta = getCurrentMeta();
+            if (newMeta) {
+                showNotification('Nova Meta!', `${newMeta.area}: ${newMeta.tema}`);
+            }
+        }
+
+        function renderConcursos() {
+            const currentMeta = getCurrentMeta();
+            const totalMetas = 50;
+            const completedCount = appData.concurso.completed.length;
+
+            document.getElementById('currentCycleBadge').textContent = `CICLO ${String(appData.concurso.currentCycle).padStart(2, '0')}`;
+            document.getElementById('currentMetaTitle').textContent = `META ${String(appData.concurso.currentMeta).padStart(2, '0')}: ${currentMeta?.tema || 'Concluído'}`;
+            document.getElementById('currentMetaSubject').textContent = currentMeta?.area || '';
+            document.getElementById('progressText').textContent = `Progresso: ${completedCount}/${totalMetas} metas`;
+            document.getElementById('currentMetaBadge').textContent = `C${appData.concurso.currentCycle}M${appData.concurso.currentMeta}`;
+
+            // Update dashboard
+            document.getElementById('dashMeta').textContent = `C${appData.concurso.currentCycle} M${appData.concurso.currentMeta}`;
+            document.getElementById('dashMetaDesc').textContent = currentMeta?.tema || 'Todos os ciclos concluídos!';
+
+            // Render cycles
+            const cyclesHtml = cycles.map((cycle, ci) => {
+                const cycleNum = ci + 1;
+                const cycleCompleted = cycle.metas.filter((_, mi) => 
+                    appData.concurso.completed.includes(getMetaKey(cycleNum, mi + 1))
+                ).length;
+
+                const metasHtml = cycle.metas.map((meta, mi) => {
+                    const metaNum = mi + 1;
+                    const key = getMetaKey(cycleNum, metaNum);
+                    const isCompleted = appData.concurso.completed.includes(key);
+                    const isCurrent = cycleNum === appData.concurso.currentCycle && metaNum === appData.concurso.currentMeta;
+
+                    return `
+                        <div class="meta-item ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}">
+                            <div class="meta-checkbox">${isCompleted ? '✓' : ''}</div>
+                            <span class="meta-number">META ${String(metaNum).padStart(2, '0')}</span>
+                            <div class="meta-text">
+                                <h4>${meta.tema}</h4>
+                                <span>${meta.area}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="cycle-card">
+                        <div class="cycle-header" onclick="toggleCycle(this)">
+                            <h3>${cycle.name}</h3>
+                            <span class="cycle-progress-mini">${cycleCompleted}/10 metas</span>
+                        </div>
+                        <div class="cycle-content">
+                            ${metasHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cycleList').innerHTML = cyclesHtml;
+        }
+
+        function toggleCycle(header) {
+            const content = header.nextElementSibling;
+            content.classList.toggle('open');
+        }
+
+        // ==================== ESPIRITUAL (BIBLE) ====================
+        const bibleBooks = [
+            { name: "Gênesis", chapters: 50 },
+            { name: "Êxodo", chapters: 40 },
+            { name: "Levítico", chapters: 27 },
+            { name: "Números", chapters: 36 },
+            { name: "Deuteronômio", chapters: 34 },
+            { name: "Josué", chapters: 24 },
+            { name: "Juízes", chapters: 21 },
+            { name: "Rute", chapters: 4 },
+            { name: "1 Samuel", chapters: 31 },
+            { name: "2 Samuel", chapters: 24 },
+            { name: "1 Reis", chapters: 22 },
+            { name: "2 Reis", chapters: 25 },
+            { name: "1 Crônicas", chapters: 29 },
+            { name: "2 Crônicas", chapters: 36 },
+            { name: "Esdras", chapters: 10 },
+            { name: "Neemias", chapters: 13 },
+            { name: "Ester", chapters: 10 },
+            { name: "Jó", chapters: 42 },
+            { name: "Salmos", chapters: 150 },
+            { name: "Provérbios", chapters: 31 },
+            { name: "Eclesiastes", chapters: 12 },
+            { name: "Cantares", chapters: 8 },
+            { name: "Isaías", chapters: 66 },
+            { name: "Jeremias", chapters: 52 },
+            { name: "Lamentações", chapters: 5 },
+            { name: "Ezequiel", chapters: 48 },
+            { name: "Daniel", chapters: 12 },
+            { name: "Oséias", chapters: 14 },
+            { name: "Joel", chapters: 3 },
+            { name: "Amós", chapters: 9 },
+            { name: "Obadias", chapters: 1 },
+            { name: "Jonas", chapters: 4 },
+            { name: "Miquéias", chapters: 7 },
+            { name: "Naum", chapters: 3 },
+            { name: "Habacuque", chapters: 3 },
+            { name: "Sofonias", chapters: 3 },
+            { name: "Ageu", chapters: 2 },
+            { name: "Zacarias", chapters: 14 },
+            { name: "Malaquias", chapters: 4 },
+            { name: "Mateus", chapters: 28 },
+            { name: "Marcos", chapters: 16 },
+            { name: "Lucas", chapters: 24 },
+            { name: "João", chapters: 21 },
+            { name: "Atos", chapters: 28 },
+            { name: "Romanos", chapters: 16 },
+            { name: "1 Coríntios", chapters: 16 },
+            { name: "2 Coríntios", chapters: 13 },
+            { name: "Gálatas", chapters: 6 },
+            { name: "Efésios", chapters: 6 },
+            { name: "Filipenses", chapters: 4 },
+            { name: "Colossenses", chapters: 4 },
+            { name: "1 Tessalonicenses", chapters: 5 },
+            { name: "2 Tessalonicenses", chapters: 3 },
+            { name: "1 Timóteo", chapters: 6 },
+            { name: "2 Timóteo", chapters: 4 },
+            { name: "Tito", chapters: 3 },
+            { name: "Filemom", chapters: 1 },
+            { name: "Hebreus", chapters: 13 },
+            { name: "Tiago", chapters: 5 },
+            { name: "1 Pedro", chapters: 5 },
+            { name: "2 Pedro", chapters: 3 },
+            { name: "1 João", chapters: 5 },
+            { name: "2 João", chapters: 1 },
+            { name: "3 João", chapters: 1 },
+            { name: "Judas", chapters: 1 },
+            { name: "Apocalipse", chapters: 22 }
+        ];
+
+        const totalChapters = 1189;
+        const chaptersPerDay = Math.ceil(totalChapters / 365);
+
+        function getChapterIndex(book, chapter) {
+            let index = 0;
+            for (let i = 0; i < bibleBooks.length; i++) {
+                if (bibleBooks[i].name === book) {
+                    return index + chapter;
+                }
+                index += bibleBooks[i].chapters;
+            }
+            return -1;
+        }
+
+        function getChapterByIndex(index) {
+            let count = 0;
+            for (const book of bibleBooks) {
+                if (count + book.chapters >= index) {
+                    return { book: book.name, chapter: index - count };
+                }
+                count += book.chapters;
+            }
+            return null;
+        }
+
+        function getTodayReadings() {
+            const startDate = new Date(appData.bible.startDate);
+            const today = new Date();
+            const diffTime = today - startDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return [];
+            
+            const startChapter = (diffDays * chaptersPerDay) + 1;
+            const endChapter = Math.min(startChapter + chaptersPerDay - 1, totalChapters);
+            
+            const readings = [];
+            for (let i = startChapter; i <= endChapter; i++) {
+                const chapter = getChapterByIndex(i);
+                if (chapter) {
+                    readings.push({
+                        id: `${chapter.book}_${chapter.chapter}`,
+                        text: `${chapter.book} ${chapter.chapter}`,
+                        index: i
+                    });
+                }
+            }
+            return readings;
+        }
+
+        function toggleReading(id) {
+            const idx = appData.bible.readChapters.indexOf(id);
+            if (idx === -1) {
+                appData.bible.readChapters.push(id);
+            } else {
+                appData.bible.readChapters.splice(idx, 1);
+            }
+            saveData();
+            renderEspiritual();
+        }
+
+        function togglePrayer() {
+            const today = new Date().toDateString();
+            const idx = appData.bible.prayerDays.indexOf(today);
+            if (idx === -1) {
+                appData.bible.prayerDays.push(today);
+            } else {
+                appData.bible.prayerDays.splice(idx, 1);
+            }
+            saveData();
+            renderEspiritual();
+        }
+
+        function renderEspiritual() {
+            const readings = getTodayReadings();
+            const today = new Date();
+            
+            document.getElementById('todayReadingDate').textContent = today.toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            const readingsHtml = readings.map(r => {
+                const isChecked = appData.bible.readChapters.includes(r.id);
+                return `
+                    <div class="reading-item ${isChecked ? 'checked' : ''}" onclick="toggleReading('${r.id}')">
+                        <div class="reading-checkbox">${isChecked ? '✓' : ''}</div>
+                        <span>${r.text}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('todayReadingList').innerHTML = readingsHtml || '<p style="color: var(--text-muted);">Plano ainda não iniciado.</p>';
+
+            // Prayer
+            const prayedToday = appData.bible.prayerDays.includes(today.toDateString());
+            document.getElementById('prayerItem').classList.toggle('checked', prayedToday);
+            document.getElementById('prayerCheckbox').innerHTML = prayedToday ? '✓' : '';
+
+            // Stats
+            const chaptersRead = appData.bible.readChapters.length;
+            const percent = ((chaptersRead / totalChapters) * 100).toFixed(1);
+            
+            document.getElementById('chaptersRead').textContent = chaptersRead;
+            document.getElementById('chaptersRemaining').textContent = totalChapters - chaptersRead;
+            document.getElementById('biblePercent').textContent = `${percent}%`;
+            document.getElementById('bibleProgress').style.width = `${percent}%`;
+            document.getElementById('daysStreak').textContent = calculateStreak();
+
+            // Dashboard
+            document.getElementById('dashBible').textContent = `${percent}%`;
+            document.getElementById('dashBibleChapters').textContent = `${chaptersRead}/${totalChapters} capítulos`;
+        }
+
+        function calculateStreak() {
+            // Simplified streak calculation
+            return appData.bible.prayerDays.length;
+        }
+
+        // ==================== IA STUDY ====================
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById('timerBtn').innerHTML = '▶ Continuar';
+            } else {
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    updateTimerDisplay();
+                }, 1000);
+                timerRunning = true;
+                document.getElementById('timerBtn').innerHTML = '⏸ Pausar';
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.getElementById('timerBtn').innerHTML = '▶ Iniciar';
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerSeconds / 3600);
+            const mins = Math.floor((timerSeconds % 3600) / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('iaTimer').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function logStudy() {
+            if (timerSeconds < 60) {
+                showNotification('Tempo insuficiente', 'Estude pelo menos 1 minuto para registrar.');
+                return;
+            }
+
+            const minutes = Math.floor(timerSeconds / 60);
+            addIALog('Sessão de estudo (timer)', minutes);
+            resetTimer();
+        }
+
+        function addManualStudy() {
+            const desc = document.getElementById('iaStudyDesc').value.trim();
+            const duration = parseInt(document.getElementById('iaStudyDuration').value) || 0;
+
+            if (!desc || duration <= 0) {
+                showNotification('Erro', 'Preencha a descrição e duração.');
+                return;
+            }
+
+            addIALog(desc, duration);
+            document.getElementById('iaStudyDesc').value = '';
+            document.getElementById('iaStudyDuration').value = '';
+        }
+
+        function addIALog(desc, minutes) {
+            // Check if it's a new day
+            const today = new Date().toDateString();
+            if (appData.ia.todayDate !== today) {
+                appData.ia.todayMinutes = 0;
+                appData.ia.todayDate = today;
+            }
+
+            appData.ia.todayMinutes += minutes;
+            appData.ia.log.unshift({
+                id: Date.now(),
+                desc,
+                minutes,
+                date: new Date().toISOString()
+            });
+
+            // Keep only last 50 entries
+            if (appData.ia.log.length > 50) {
+                appData.ia.log = appData.ia.log.slice(0, 50);
+            }
+
+            saveData();
+            renderIA();
+            showNotification('Estudo Registrado', `${desc}: ${minutes} minutos`);
+        }
+
+        function renderIA() {
+            // Check if it's a new day
+            const today = new Date().toDateString();
+            if (appData.ia.todayDate !== today) {
+                appData.ia.todayMinutes = 0;
+                appData.ia.todayDate = today;
+                saveData();
+            }
+
+            const mins = appData.ia.todayMinutes;
+            const hours = Math.floor(mins / 60);
+            const remainMins = mins % 60;
+
+            document.getElementById('dashIA').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')}`;
+
+            const logHtml = appData.ia.log.map(entry => `
+                <div class="log-item">
+                    <h4>${entry.desc}</h4>
+                    <span>${entry.minutes} min • ${new Date(entry.date).toLocaleDateString('pt-BR')}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('iaLog').innerHTML = logHtml || '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Nenhum estudo registrado ainda.</p>';
+        }
+
+        // ==================== ROUTINE ====================
+        let editingTaskId = null;
+
+        function addTask() {
+            const desc = document.getElementById('taskDesc').value.trim();
+            const time = document.getElementById('taskTime').value;
+
+            if (!desc) {
+                showNotification('Erro', 'Digite uma descrição para a tarefa.');
+                return;
+            }
+
+            appData.routine.tasks.push({
+                id: Date.now(),
+                desc,
+                time: time || '',
+                done: false
+            });
+
+            saveData();
+            renderRoutine();
+            
+            document.getElementById('taskDesc').value = '';
+            document.getElementById('taskTime').value = '';
+        }
+
+        function toggleTask(id) {
+            const task = appData.routine.tasks.find(t => t.id === id);
+            if (task) {
+                task.done = !task.done;
+                saveData();
+                renderRoutine();
+            }
+        }
+
+        function deleteTask(id) {
+            appData.routine.tasks = appData.routine.tasks.filter(t => t.id !== id);
+            saveData();
+            renderRoutine();
+        }
+
+        function editTask(id) {
+            editingTaskId = id;
+            const task = appData.routine.tasks.find(t => t.id === id);
+            if (task) {
+                document.getElementById('editTaskDesc').value = task.desc;
+                document.getElementById('editTaskTime').value = task.time;
+                document.getElementById('editModal').classList.add('active');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingTaskId = null;
+        }
+
+        function saveTaskEdit() {
+            const task = appData.routine.tasks.find(t => t.id === editingTaskId);
+            if (task) {
+                task.desc = document.getElementById('editTaskDesc').value.trim();
+                task.time = document.getElementById('editTaskTime').value;
+                saveData();
+                renderRoutine();
+            }
+            closeEditModal();
+        }
+
+        function resetDailyTasks() {
+            appData.routine.tasks.forEach(t => t.done = false);
+            appData.routine.lastReset = new Date().toDateString();
+            saveData();
+            renderRoutine();
+            showNotification('Tarefas Resetadas', 'Todas as tarefas foram desmarcadas.');
+        }
+
+        function renderRoutine() {
+            // Auto-reset if new day
+            const today = new Date().toDateString();
+            if (appData.routine.lastReset !== today) {
+                appData.routine.tasks.forEach(t => t.done = false);
+                appData.routine.lastReset = today;
+                saveData();
+            }
+
+            const sortedTasks = [...appData.routine.tasks].sort((a, b) => {
+                if (!a.time) return 1;
+                if (!b.time) return -1;
+                return a.time.localeCompare(b.time);
+            });
+
+            const tasksHtml = sortedTasks.map(t => `
+                <div class="routine-item ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">
+                    <div class="routine-checkbox">${t.done ? '✓' : ''}</div>
+                    <span class="routine-text">${t.desc}</span>
+                    ${t.time ? `<span class="routine-time">${t.time}</span>` : ''}
+                    <div class="routine-actions" onclick="event.stopPropagation()">
+                        <button class="action-btn" onclick="editTask(${t.id})">✏️</button>
+                        <button class="action-btn" onclick="deleteTask(${t.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('taskList').innerHTML = tasksHtml || '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Nenhuma tarefa cadastrada.</p>';
+
+            // Update dashboard tasks
+            const pendingTasks = sortedTasks.filter(t => !t.done).slice(0, 5);
+            const dashTasksHtml = pendingTasks.map(t => `
+                <div class="routine-item" style="margin-bottom: 8px;">
+                    <div class="routine-checkbox"></div>
+                    <span class="routine-text">${t.desc}</span>
+                    ${t.time ? `<span class="routine-time">${t.time}</span>` : ''}
+                </div>
+            `).join('');
+            document.getElementById('dashTasks').innerHTML = dashTasksHtml || '<p style="color: var(--text-muted);">Todas as tarefas foram concluídas! 🎉</p>';
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const today = new Date();
+            document.getElementById('dashboardDate').textContent = today.toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            renderBudget();
+            renderConcursos();
+            renderEspiritual();
+            renderIA();
+            renderRoutine();
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function showNotification(title, message) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+            notif.classList.remove('hidden');
+            
+            setTimeout(() => {
+                notif.classList.add('hidden');
+            }, 4000);
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            
+            // Show current meta notification
+            const currentMeta = getCurrentMeta();
+            if (currentMeta) {
+                setTimeout(() => {
+                    showNotification('Meta Atual', `${currentMeta.area}: ${currentMeta.tema}`);
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
